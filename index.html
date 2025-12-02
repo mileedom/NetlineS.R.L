@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>NetLine S.R.L</title>
+  <link rel="icon" href="img/favicon.ico" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
+  />
+  <style>
+    #map { height: 300px; width: 100%; }
+  </style>
+
+  <style>
+    /* Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+	
+    body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #ffffff;
+  background-image: url('img/fondo-netline.png');
+  background-repeat: repeat;
+  background-size: 180px;
+  background-attachment: fixed;
+  opacity: 0.98;
+  color: #222;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+    header {
+      background: #060606;
+      color: #fff;
+      text-align: center;
+      padding: 40px 20px 30px;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+    }
+
+      .logo-img {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      object-fit: cover;
+
+    }
+
+    header h1 {
+      font-weight: 700;
+      font-size: 2.5rem;
+      margin: 0 0 8px;
+      letter-spacing: 1.2px;
+    }
+
+    header p {
+      font-size: 1.15rem;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+
+    nav {
+      background: #0f5089;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 15px 0;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav a {
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 10px 18px;
+      font-size: 1rem;
+      border-radius: 6px;
+      transition: background-color 0.3s ease;
+    }
+
+    nav a:hover,
+    nav a:focus {
+      background-color: #083763;
+      outline: none;
+    }
+
+    section {
+      max-width: 1100px;
+      margin: 50px auto;
+      padding: 0 20px;
+    }
+
+    section h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f5089;
+      margin-bottom: 30px;
+      border-bottom: 3px solid #0f5089;
+      display: inline-block;
+      padding-bottom: 6px;
+    }
+
+    /* Planes */
+    .servicios {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 28px;
+    }
+
+    .servicio {
+      background: #fff;
+      padding: 25px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgb(0 0 0 / 0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .servicio:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 28px rgb(0 0 0 / 0.15);
+    }
+
+    .servicio h3 {
+      margin-top: 0;
+      color: #0f5089;
+      font-weight: 700;
+      font-size: 1.4rem;
+      margin-bottom: 14px;
+    }
+
+    .servicio p {
+      flex-grow: 1;
+      font-size: 1rem;
+      margin-bottom: 20px;
+      color: #555;
+    }
+
+    .precio {
+      font-weight: 700;
+      color: #050fd2;
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+    }
+
+    .servicio button {
+      background-color: #0f5089;
+      color: white;
+      border: none;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      width: 100%;
+      user-select: none;
+    }
+
+    .servicio button:hover,
+    .servicio button:focus {
+      background-color: #083763;
+      outline: none;
+    }
+
+    /* Nosotros */
+    #nosotros p {
+      font-size: 1.1rem;
+      max-width: 720px;
+      margin: auto;
+      color: #333;
+      line-height: 1.7;
+    }
+
+    /* Equipo */
+    #equipo {
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 0 20px;
+    }
+
+    #equipo h2 {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .equipo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+    }
+
+    .equipo-card {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgb(0 0 0 / 0.08);
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .equipo-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgb(0 0 0 / 0.15);
+    }
+
+    .equipo-card h3 {
+      margin: 0 0 8px;
+      color: #0f5089;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .equipo-card p {
+      margin: 0;
+      font-style: italic;
+      color: #555;
+      font-weight: 600;
+    }
+
+    /* Testimonios */
+    #testimonios blockquote {
+      max-width: 700px;
+      margin: 20px auto;
+      background: #ffffffcc;
+      padding: 18px 25px;
+      font-style: italic;
+      border-left: 5px solid #0f5089;
+      border-radius: 8px;
+      color: #222;
+      box-shadow: 0 4px 15px rgb(0 0 0 / 0.05);
+    }
+
+    /* Ubicación */
+    #ubicacion p {
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: #444;
+    }
+
+    #ubicacion iframe {
+      display: block;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 800px;
+      height: 300px;
+      border-radius: 12px;
+      box-shadow: 0 5px 12px rgb(0 0 0 / 0.1);
+      border: none;
+    }
+
+    /* Formulario */
+    form {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    form label {
+      display: block;
+      font-weight: 600;
+      margin-top: 15px;
+      color: #222;
+      font-size: 1rem;
+    }
+
+    form input[type="text"],
+    form input[type="email"],
+    form input[type="tel"],
+    form select,
+    form textarea {
+      width: 100%;
+      padding: 12px 14px;
+      margin-top: 6px;
+      border: 1.8px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.25s ease;
+      font-family: 'Inter', sans-serif;
+      resize: vertical;
+    }
+
+    form input:focus,
+    form select:focus,
+    form textarea:focus {
+      outline: none;
+      border-color: #0f5089;
+      box-shadow: 0 0 8px #0f5089aa;
+    }
+
+    form button {
+      background-color: #0f5089;
+      color: white;
+      border: none;
+      padding: 14px 25px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+      user-select: none;
+      transition: background-color 0.3s ease;
+    }
+
+    form button:hover,
+    form button:focus {
+      background-color: #083763;
+      outline: none;
+    }
+
+    /* Footer */
+    footer {
+      background: #000;
+      color: #eee;
+      text-align: center;
+      padding: 25px 20px;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+
+    footer em {
+      color: #0f5089;
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    footer a {
+      color: #0f5089;
+      text-decoration: none;
+      margin: 0 10px;
+      font-weight: 600;
+    }
+
+    footer a:hover,
+    footer a:focus {
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      header h1 {
+        font-size: 2rem;
+      }
+
+      nav {
+        gap: 12px;
+        padding: 12px 10px;
+      }
+
+      .servicios {
+        grid-template-columns: 1fr;
+      }
+
+      .equipo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+body {
+  top: 0 !important;
+}
+body>.skiptranslate, .goog-logo-link, .gskiptranslate, .goog-te-gadget span, .goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame, div#goog-gt-tt {
+  display: none !important;
+}
+
+.goog-te-gadget {
+  color: transparent !important;
+  font-size: 0px;
+}
+
+.goog-text-highlight {
+  background: transparent !important;
+  box-shadow: transparent !important;
+}
+
+#google_translate_element select {
+  background: #2b1a12;
+  color: #fff4e4;
+  border: none;
+  font-weight: bold;
+  border-radius: 3px;
+  padding: 8px 12px
+}
+.oferta-ribbon {
+  position: absolute;
+  top: 5px;
+  right: -10px;
+  background: #dc3545;
+  color: white;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  transform: rotate(45deg);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  z-index: 10;
+}
+/* styles.css */
+#btnArriba {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: none;
+  background-color: #007BFF;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  transition: opacity 0.3s ease;
+}
+
+#btnArriba:hover {
+  background-color: #0056b3;
+}
+
+  </style>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</head>
+<body>
+  <header data-aos="fade-down" data-aos-duration="900">
+    <img src="img/logo-netlinee.png" alt="Logo de NetLine S.R.L." class="logo-img" />
+    <h1>NetLine S.R.L.</h1>
+    <p> Internet que crece con vos - Villa de las Rosas</p>
+  </header>
+  <nav data-aos="fade-down" data-aos-duration="1100" data-aos-delay="150">
+    <a href="#servicios">Planes</a>
+    <a href="#nosotros">Nosotros</a>
+    <a href="#equipo">Equipo</a>
+    <a href="#testimonios">Testimonios</a>
+    <a href="#ubicacion">Ubicación</a>
+    <a href="#contacto">Contacto</a>
+    <a href="#reclamos">Reclamos</a>
+	  <div id='google_translate_element'></div>
+    <script>
+ function googleTranslateElementInit() {
+ new google.translate.TranslateElement({
+ pageLanguage: 'es',
+ autoDisplay: 'true',
+ includedLanguages:'en,es', 
+ layout: google.translate.TranslateElement.InlineLayout.HORIZONTAL
+ }, 'google_translate_element');
+ }
+</script>
+  </nav>
+  <section id="servicios" data-aos="fade-up" data-aos-duration="1000">
+    <h2 style="background-color: white;padding: 10px;">Planes de Internet</h2>
+    <div class="servicios">
+      <div class="servicio" data-aos="zoom-in" data-aos-delay="100">
+        <h3>Plan Básico</h3>
+        <p>100 Mbps por antena inalámbrica.</p>
+        <div class="precio">$25.000 ARS / mes</div>
+        <a href="https://wa.me/5493510000000?text=Hola%2C%20quiero%20el%20Plan%20B%C3%A1sico" target="_blank"><button>Comprar por WhatsApp</button></a>
+      </div>
+      <div class="servicio" data-aos="zoom-in" data-aos-delay="200">
+	  <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger oferta-ribbon">
+            MÁS VENDIDO          </span>
+        <h3>Plan Familiar</h3>
+        <p>200 Mbps por fibra óptica.</p>
+        <div class="precio">$38.000 ARS / mes</div>
+        <a href="https://wa.me/5493510000000?text=Hola%2C%20quiero%20el%20Plan%20Familiar" target="_blank"><button>Comprar por WhatsApp</button></a>
+      </div>
+      <div class="servicio" data-aos="zoom-in" data-aos-delay="300">
+        <h3>Plan Premium</h3>
+        <p>300 Mbps por fibra óptica.</p>
+        <div class="precio">$45.000 ARS / mes</div>
+        <a href="https://wa.me/5493510000000?text=Hola%2C%20quiero%20el%20Plan%20Premium" target="_blank"><button>Comprar por WhatsApp</button></a>
+      </div>
+      <div class="servicio" data-aos="zoom-in" data-aos-delay="400">
+        <h3>Plan Empresa</h3>
+        <p>600 Mbps simétrico por fibra óptica.</p>
+        <div class="precio">$69.999 ARS / mes</div>
+        <a href="https://wa.me/5493510000000?text=Hola%2C%20quiero%20el%20Plan%20Empresa" target="_blank"><button>Comprar por WhatsApp</button></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="nosotros" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="150">
+    <h2 style="background-color: white;padding: 10px;">Sobre NetLine</h2>
+    <p style="background-color: white;padding: 30px;">NetLine S.R.L. es una empresa joven fundada hace 6 meses especializada en la provisión de servicios de Internet por fibra óptica. Nos enfocamos en brindar conectividad de alta velocidad, estable y segura para hogares, negocios y organizaciones. Con un equipo comprometido y tecnología de vanguardia, trabajamos día a día para mejorar la experiencia digital de nuestros clientes, conectando personas, comunidades y oportunidades.</p>
+  </section>
+
+  <section id="equipo" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
+    <h2 style="background-color: white;padding: 10px;">Nuestro Equipo</h2>
+    <div class="equipo-grid">
+      <div class="equipo-card">
+        <h3>Dirección General</h3>
+        <p>Brito Sabrina</p>
+      </div>
+      <div class="equipo-card">
+        <h3>Oficina Técnica</h3>
+        <p>Gonzalez Damaris</p>
+      </div>
+      <div class="equipo-card">
+        <h3>Atención al Cliente</h3>
+        <p>Dominguez Milenka</p>
+      </div>
+      <div class="equipo-card">
+        <h3>Ventas</h3>
+        <p>Castedo Rocio</p>
+      </div>
+      <div class="equipo-card">
+        <h3>Marketing</h3>
+        <p>Arguello Maria</p>
+      </div>
+      <div class="equipo-card">
+        <h3>Compras y Logística</h3>
+        <p>Gomez Anna</p>
+      </div>
+      <div class="equipo-card">
+        <h3>Recursos Humanos</h3>
+        <p>Cabrera Ailen</p>
+      </div>
+      <div class="equipo-card">
+        <h3>Administración y Finanzas</h3>
+        <p>Sanchez Yanina</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonios" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="250">
+    <h2 style="background-color: white;padding: 10px;">Testimonios</h2>
+    <blockquote>"La conexión es excelente y el servicio técnico responde rápido. ¡Recomendados!" – Juan R.</blockquote>
+    <blockquote>"Desde que tengo NetLine, puedo trabajar desde casa sin cortes." – Sofía G.</blockquote>
+  </section>
+
+  <section id="ubicacion" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="300">
+    <h2 style="background-color: white;padding: 10px;">Ubicación</h2>
+    <p>Estamos en Villa de las Rosas, Córdoba:</p>
+
+
+<!--<iframe
+  src="https://maps.app.goo.gl/crLtdSCPLKsRPkx96"
+  width="100%"
+  height="300"
+  style="border:0; border-radius:12px; box-shadow:0 5px 12px rgba(0,0,0,0.1);"
+  allowfullscreen
+  loading="lazy"
+  referrerpolicy="no-referrer-when-downgrade"
+></iframe>-->
+<div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <script>
+    var map = L.map('map').setView([-32.020400, -65.033505], 17);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    var icono = L.icon({
+      iconUrl: 'img/pin.png',
+      iconSize: [100, 100],
+      iconAnchor: [16, 32]
+    });
+    L.marker([-32.020764, -65.034095], {icon: icono}).addTo(map);
+  </script>
+
+  </section>
+
+  <section id="contacto" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="350">
+    <h2 style="background-color: white;padding: 10px;">Contacto</h2>
+    <form style="background-color: white;padding: 30px;">
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" name="nombre" required />
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required />
+      <label for="mensaje">Mensaje</label>
+      <textarea id="mensaje" name="mensaje" rows="4" required></textarea>
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <section id="reclamos" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="400">
+    <h2 style="background-color: white;padding: 10px;">Reclamos o Sugerencias</h2>
+    <form style="background-color: white;padding: 30px;">
+      <label for="cliente">Nombre del Cliente</label>
+      <input type="text" id="cliente" name="cliente" required />
+      <label for="tipo">Tipo</label>
+      <select id="tipo" name="tipo" required>
+        <option value="">Seleccionar...</option>
+        <option value="reclamo">Reclamo</option>
+        <option value="sugerencia">Sugerencia</option>
+      </select>
+      <label for="detalle">Detalle</label>
+      <textarea id="detalle" name="detalle" rows="4" required></textarea>
+      <label for="telefono">Teléfono</label>
+      <input type="tel" id="telefono" name="telefono" />
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+<button id="btnArriba">↑</button>
+  <footer>
+    <p>&copy; 2025 NetLine S.R.L – Villa de las Rosas, Córdoba</p>
+    <p><em>Internet que crece con Vos</em></p>
+    <p>
+      <a href="https://instagram.com/netline.ok" target="_blank" rel="noopener noreferrer">Instagram</a> |
+      <a href="https://tiktok.com/@netline.ok" target="_blank" rel="noopener noreferrer">TikTok</a>
+    </p>
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({
+      once: true,
+      easing: 'ease-out-cubic',
+    });
+	// script.js
+const btnArriba = document.getElementById('btnArriba');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 3600) {
+    btnArriba.style.display = 'block';
+  } else {
+    btnArriba.style.display = 'none';
+  }
+});
+
+btnArriba.addEventListener('click', () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+});
+
+  </script>
+</body>
+</html>
+
+
